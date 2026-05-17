@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exploring TCM</title>
+<style>
+  :root {
+    --bg: #f7f4ef;
+    --ink: #2a2a28;
+    --muted: #7a766e;
+    --line: #d9d3c7;
+    --accent: #6b5d4a;
+    --card: #fffdf8;
+    --soft: #efeae0;
+    --highlight: #c4a86a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Iowan Old Style", "Palatino", Georgia, serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mark {
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-style: italic;
+    max-width: 460px;
+    margin: 0 auto;
+    line-height: 1.55;
+  }
+
+  .progress {
+    height: 2px;
+    background: var(--soft);
+    margin-bottom: 32px;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--highlight);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  .question {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    display: none;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .question.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-num {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-size: 20px;
+    font-weight: 400;
+    margin-bottom: 8px;
+    line-height: 1.35;
+  }
+
+  .q-hint {
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 22px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--ink);
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+    gap: 12px;
+  }
+
+  .option:hover {
+    border-color: var(--accent);
+    background: var(--soft);
+  }
+
+  .option.selected {
+    border-color: var(--highlight);
+    background: var(--soft);
+  }
+
+  .checkbox {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--line);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .option.selected .checkbox {
+    background: var(--highlight);
+    border-color: var(--highlight);
+  }
+
+  .option.selected .checkbox::after {
+    content: "";
+    width: 10px;
+    height: 5px;
+    border-left: 2px solid var(--card);
+    border-bottom: 2px solid var(--card);
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+
+  .option-text { flex: 1; }
+
+  .none-of-these {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--muted);
+    background: none;
+    border: 1px dashed var(--line);
+    padding: 10px 14px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: inherit;
+    font-style: italic;
+    transition: all 0.2s ease;
+  }
+
+  .none-of-these:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .none-of-these.selected {
+    border-style: solid;
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--soft);
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: inherit;
+    transition: all 0.2s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  /* Priority screen */
+  #priority {
+    display: none;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .priority-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 32px 28px;
+    margin-bottom: 20px;
+  }
+
+  .priority-prompt {
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.4;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .priority-sub {
+    color: var(--muted);
+    font-size: 14px;
+    font-style: italic;
+    margin-bottom: 24px;
+    line-height: 1.55;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--bg);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    resize: vertical;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--highlight);
+  }
+
+  /* Results */
+  #results {
+    display: none;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .result-section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 32px 28px;
+    margin-bottom: 20px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--highlight);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .section-title {
+    font-size: 22px;
+    font-weight: 400;
+    margin-bottom: 18px;
+    letter-spacing: -0.01em;
+  }
+
+  .section-intro {
+    color: var(--muted);
+    font-size: 14px;
+    font-style: italic;
+    margin-bottom: 20px;
+    line-height: 1.55;
+  }
+
+  .pattern {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--soft);
+    gap: 16px;
+  }
+
+  .pattern:last-child { border-bottom: none; }
+
+  .pattern-info { flex: 1; }
+
+  .pattern-name { font-size: 16px; }
+
+  .pattern-chinese {
+    color: var(--muted);
+    font-size: 14px;
+    margin-left: 6px;
+  }
+
+  .pattern-score {
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .pattern.primary .pattern-name { font-weight: 500; }
+  .pattern.primary .pattern-score { color: var(--highlight); font-weight: 500; }
+
+  .observation {
+    padding: 16px 0;
+    border-bottom: 1px dashed var(--soft);
+    line-height: 1.6;
+  }
+
+  .observation:last-child { border-bottom: none; }
+
+  .obs-title {
+    font-weight: 500;
+    margin-bottom: 6px;
+    font-size: 16px;
+  }
+
+  .obs-detail {
+    color: var(--muted);
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  .priority-display {
+    background: var(--soft);
+    border-left: 3px solid var(--highlight);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    border-radius: 0 3px 3px 0;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  .handoff {
+    background: var(--soft);
+    border-radius: 3px;
+    padding: 24px;
+    margin-top: 20px;
+    font-size: 15px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    font-family: -apple-system, system-ui, sans-serif;
+  }
+
+  .copy-btn {
+    margin-top: 16px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    border-radius: 3px;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: inherit;
+  }
+
+  .copy-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .disclaimer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-style: italic;
+    margin-top: 32px;
+    padding: 0 16px;
+    line-height: 1.6;
+  }
+
+  .restart {
+    display: block;
+    margin: 32px auto 0;
+  }
+
+  @media (max-width: 480px) {
+    .container { padding: 32px 16px 64px; }
+    h1 { font-size: 26px; }
+    .question, .result-section, .priority-card { padding: 24px 20px; }
+    .q-text { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="mark">中医 · Exploring TCM</div>
+    <h1>Exploring TCM</h1>
+    <p class="subtitle">A reflection tool. Check what feels true. Patterns overlap, so symptoms can belong to more than one thread. This is a starting point for a richer conversation with your practitioner, not a diagnosis.</p>
+  </header>
+
+  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+  <div id="survey"></div>
+
+  <div class="nav" id="nav" style="display:none;">
+    <button class="btn" id="backBtn">Back</button>
+    <button class="btn btn-primary" id="nextBtn">Next</button>
+  </div>
+
+  <div id="priority">
+    <div class="priority-card">
+      <div class="q-num">Final step</div>
+      <div class="priority-prompt">If one thing shifted in the next month, what would you want it to be?</div>
+      <div class="priority-sub">TCM treats the whole picture, but practitioners always begin with the chief complaint (主症 zhǔ zhèng). Naming what matters most shapes where the formula emphasis lands.</div>
+      <textarea id="priorityInput" placeholder="For example: I want to stop crashing after lunch. Or: I want my cycle to be less painful. Or: I want to wake up feeling rested."></textarea>
+    </div>
+    <div class="nav" style="display: flex;">
+      <button class="btn" id="priorityBack">Back</button>
+      <button class="btn btn-primary" id="priorityNext">See reflection</button>
+    </div>
+  </div>
+
+  <div id="results">
+
+    <div class="result-section">
+      <div class="section-label">Your priority</div>
+      <div class="section-title">What you most want to shift</div>
+      <div class="priority-display" id="priorityDisplay"></div>
+      <p class="section-intro" style="margin-bottom: 0;">Lead with this when you sit down with your practitioner. Everything else is supporting context.</p>
+    </div>
+
+    <div class="result-section">
+      <div class="section-label">Pattern signal</div>
+      <div class="section-title">What's coming through</div>
+      <p class="section-intro">Scores show relative weight from what you checked. Patterns overlap. Your practitioner reads tongue, pulse, and history to confirm — this is a directional starting point.</p>
+      <div id="patternList"></div>
+    </div>
+
+    <div class="result-section">
+      <div class="section-label">Track between now and your visit</div>
+      <div class="section-title">Observations to gather</div>
+      <p class="section-intro">A week or two of notes turns a vague visit into a precise one. Pick what's relevant to your top patterns.</p>
+      <div id="observationList"></div>
+    </div>
+
+    <div class="result-section">
+      <div class="section-label">For your practitioner</div>
+      <div class="section-title">A clean handoff</div>
+      <p class="section-intro">Paste this into a note, or read it aloud at the start of your visit.</p>
+      <div class="handoff" id="handoff"></div>
+      <button class="copy-btn" id="copyBtn">Copy to clipboard</button>
+    </div>
+
+    <p class="disclaimer">
+      This is a reflection tool, not a clinical assessment. Pattern names are simplified for a non-specialist. Bring your full picture — tongue, pulse, history, recent changes — to a qualified practitioner.
+    </p>
+
+    <button class="btn restart" id="restartBtn">Start again</button>
+  </div>
+
+</div>
+
+<script>
+// Each option carries weighted scores toward one or more patterns.
+// Symptoms overlap by design.
+const questions = [
+  {
+    q: "How does your morning typically feel?",
+    hint: "Check anything that's been true most days recently.",
+    opts: [
+      { t: "Alert and ready within 30 minutes", s: {} },
+      { t: "Slow to warm up, need food or heat to function", s: { spleen: 1, yang: 1 } },
+      { t: "Foggy, unmoored, slow word retrieval", s: { qiblood: 2 } },
+      { t: "Wired but tired, hard to settle", s: { yin: 1, liver: 1 } },
+      { t: "Cold hands and feet on waking", s: { yang: 2 } },
+      { t: "Heavy-headed, like a wet towel", s: { damp: 2 } }
+    ]
+  },
+  {
+    q: "What happens 30 to 90 minutes after eating?",
+    hint: "Across most meals, not just big ones.",
+    opts: [
+      { t: "Steady and satisfied", s: {} },
+      { t: "Heavy, sleepy, want to lie down", s: { spleen: 2, damp: 1 } },
+      { t: "Bloated or distended", s: { spleen: 1, liver: 1 } },
+      { t: "Burping, reflux, or upper abdomen discomfort", s: { liver: 1, spleen: 1 } },
+      { t: "Brain fog or crash within an hour", s: { spleen: 2 } },
+      { t: "Cold sensation in the belly", s: { yang: 2, spleen: 1 } }
+    ]
+  },
+  {
+    q: "How does your body relate to temperature?",
+    hint: "Pick what feels chronic, not just today's weather.",
+    opts: [
+      { t: "Cold hands and feet often", s: { yang: 2 } },
+      { t: "Cold lower back or belly", s: { yang: 2 } },
+      { t: "Run hot, dislike warm rooms", s: { yin: 2 } },
+      { t: "Night sweats or hot flashes", s: { yin: 2 } },
+      { t: "Hot palms, soles, or chest at night", s: { yin: 2 } },
+      { t: "Cold core but feverish surface", s: { yin: 1, yang: 1 } },
+      { t: "Comfortable across temperatures", s: {} }
+    ]
+  },
+  {
+    q: "What does your stool tend to be like?",
+    hint: "Looking at the average across the week.",
+    opts: [
+      { t: "Formed, easy, once daily", s: {} },
+      { t: "Loose, soft, or unformed", s: { spleen: 2, damp: 1 } },
+      { t: "Sticky, hard to wipe clean", s: { damp: 2 } },
+      { t: "Dry, pellet-like, or infrequent", s: { blood: 1, yin: 1 } },
+      { t: "Alternates between loose and constipated", s: { liver: 2 } },
+      { t: "Undigested food visible", s: { spleen: 2, yang: 1 } }
+    ]
+  },
+  {
+    q: "How is your sleep?",
+    hint: "Pattern over weeks, not one bad night.",
+    opts: [
+      { t: "Fall asleep fast, wake rested", s: {} },
+      { t: "Sleep deep but wake unrestored", s: { qiblood: 2 } },
+      { t: "Wake between 1 and 3am, mind active", s: { liver: 2, yin: 1 } },
+      { t: "Restless, light sleep, vivid dreams", s: { blood: 1, yin: 1 } },
+      { t: "Hard to fall asleep, mind won't quiet", s: { yin: 1, liver: 1 } },
+      { t: "Wake to urinate more than once", s: { yang: 2 } }
+    ]
+  },
+  {
+    q: "What's your energy and clarity like through the day?",
+    hint: "Where does it drop, and how does it drop?",
+    opts: [
+      { t: "Steady focus and energy", s: {} },
+      { t: "Crash mid-afternoon", s: { spleen: 2 } },
+      { t: "Mental fog, slow word retrieval", s: { qiblood: 2 } },
+      { t: "Heavy-headedness", s: { damp: 2 } },
+      { t: "Tire easily from talking or stairs", s: { qi: 2 } },
+      { t: "Sweat without exertion", s: { qi: 2 } },
+      { t: "Soft, low voice", s: { qi: 1, spleen: 1 } }
+    ]
+  },
+  {
+    q: "How does stress land in your body?",
+    hint: "Notice the first place tension shows up.",
+    opts: [
+      { t: "Chest tightness, sighing, irritability", s: { liver: 2 } },
+      { t: "Jaw clenching, shoulder tension", s: { liver: 2 } },
+      { t: "Gut symptoms, loss of appetite", s: { liver: 1, spleen: 1 } },
+      { t: "Shut down, exhausted", s: { qi: 2 } },
+      { t: "Restless, can't sleep", s: { yin: 1, liver: 1 } },
+      { t: "Stress doesn't show up physically", s: {} }
+    ]
+  },
+  {
+    q: "How are your skin, hair, and nails?",
+    hint: "Check what's been true for months, not days.",
+    opts: [
+      { t: "Pale complexion, lacks color", s: { blood: 2 } },
+      { t: "Dry, flaky skin", s: { yin: 2, blood: 1 } },
+      { t: "Brittle nails, ridges, splits", s: { blood: 2 } },
+      { t: "Hair shedding or thinning", s: { blood: 1, yin: 1 } },
+      { t: "Oily, congested, acne-prone", s: { damp: 2 } },
+      { t: "Dark under-eye circles", s: { blood: 1, qiblood: 1 } },
+      { t: "Healthy, no major signs", s: {} }
+    ]
+  },
+  {
+    q: "Tongue and breath observations.",
+    hint: "Look first thing in the morning before brushing.",
+    opts: [
+      { t: "Pale tongue body", s: { blood: 1, yang: 1, qi: 1 } },
+      { t: "Red tongue body", s: { yin: 2 } },
+      { t: "Tooth marks or scalloped edges", s: { spleen: 2, qi: 1 } },
+      { t: "Thick, white, greasy coating", s: { damp: 2 } },
+      { t: "Thin or no coating", s: { yin: 2 } },
+      { t: "Cracks down the center or elsewhere", s: { yin: 1, qiblood: 1 } },
+      { t: "Purple tinge or dark spots", s: { stasis: 2 } }
+    ]
+  },
+  {
+    q: "Menstrual and cycle patterns. (Skip if not applicable.)",
+    hint: "Across recent cycles, check what fits.",
+    opts: [
+      { t: "Regular, manageable", s: {} },
+      { t: "Light, pale, short, or late", s: { blood: 2 } },
+      { t: "Heavy, prolonged", s: { qi: 1, spleen: 1 } },
+      { t: "Dark clots, sharp fixed pain", s: { stasis: 2 } },
+      { t: "Cold cramping, relieved by heat", s: { yang: 2, stasis: 1 } },
+      { t: "PMS chest tension, breast tenderness, mood swings", s: { liver: 2 } },
+      { t: "Spotting between periods", s: { qi: 1, spleen: 1 } },
+      { t: "Irregular timing", s: { liver: 1, blood: 1 } }
+    ],
+    skippable: true
+  }
+];
+
+const patternMeta = {
+  spleen: {
+    name: "Spleen Qi deficiency",
+    cn: "脾气虚",
+    pinyin: "pí qì xū",
+    obs: {
+      title: "Track digestion and energy together",
+      detail: "Note what you ate, when, and how you felt 30, 60, and 90 minutes later. Look for food categories or volumes that consistently produce heaviness or crash."
+    }
+  },
+  qi: {
+    name: "Qi deficiency",
+    cn: "气虚",
+    pinyin: "qì xū",
+    obs: {
+      title: "Track stamina edges",
+      detail: "When does your voice get soft? When do you sweat without exertion? When do stairs feel hard? Notice the threshold, not just the symptom."
+    }
+  },
+  blood: {
+    name: "Blood deficiency",
+    cn: "血虚",
+    pinyin: "xuè xū",
+    obs: {
+      title: "Look at the visible signals",
+      detail: "Photograph your nails, the inside of your lower eyelid, and your tongue under daylight once a week. Compare across the month."
+    }
+  },
+  qiblood: {
+    name: "Qi and Blood deficiency",
+    cn: "气血两虚",
+    pinyin: "qì xuè liǎng xū",
+    obs: {
+      title: "Track the fog window",
+      detail: "Note when mental fog hits, what preceded it (sleep, food, stress), and what lifts it. The shape of the window tells the practitioner whether qi or blood is leading."
+    }
+  },
+  yang: {
+    name: "Yang deficiency",
+    cn: "阳虚",
+    pinyin: "yáng xū",
+    obs: {
+      title: "Map the cold",
+      detail: "Where does the cold land — hands, feet, belly, lower back, knees? When does it come on? What lifts it? Cold that responds to warmth is the clearest yang signal."
+    }
+  },
+  yin: {
+    name: "Yin deficiency",
+    cn: "阴虚",
+    pinyin: "yīn xū",
+    obs: {
+      title: "Track night and dryness",
+      detail: "Note night sweats, restless sleep, hot palms or soles, dry mouth on waking. Look for whether these track with your cycle or stay constant."
+    }
+  },
+  damp: {
+    name: "Dampness",
+    cn: "湿",
+    pinyin: "shī",
+    obs: {
+      title: "Watch the tongue coating",
+      detail: "Photograph your tongue every morning for a week before brushing. Thick, white, greasy coating that doesn't clear is a clear damp signal. Note what shifts it."
+    }
+  },
+  liver: {
+    name: "Liver Qi stagnation",
+    cn: "肝郁",
+    pinyin: "gān yù",
+    obs: {
+      title: "Map where stress lands",
+      detail: "Track for a week: when stress arrives, where does the body tighten first? Chest, jaw, shoulders, gut, ribs? Note what releases it — movement, sleep, food, time."
+    }
+  },
+  stasis: {
+    name: "Blood stasis",
+    cn: "血瘀",
+    pinyin: "xuè yū",
+    obs: {
+      title: "Note pain quality and timing",
+      detail: "Stasis pain is sharp, fixed, and worse at night. Track exact location, what triggers it, and what makes it worse or better. For menstrual stasis, note clot size, color, and timing within the cycle."
+    }
+  }
+};
+
+let current = 0;
+let answers = {};
+let priorityText = "";
+
+const surveyEl = document.getElementById('survey');
+const navEl = document.getElementById('nav');
+const backBtn = document.getElementById('backBtn');
+const nextBtn = document.getElementById('nextBtn');
+const progressBar = document.getElementById('progressBar');
+
+function renderQuestion(i) {
+  surveyEl.innerHTML = '';
+  const q = questions[i];
+  if (!answers[i]) answers[i] = { selected: [], skipped: false };
+
+  const div = document.createElement('div');
+  div.className = 'question active';
+  div.innerHTML = `
+    <div class="q-num">Question ${i + 1} of ${questions.length}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="q-hint">${q.hint || 'Check all that apply.'}</div>
+    <div class="options">
+      ${q.opts.map((o, idx) => `
+        <button class="option ${answers[i].selected.includes(idx) ? 'selected' : ''}" data-idx="${idx}">
+          <span class="checkbox"></span>
+          <span class="option-text">${o.t}</span>
+        </button>
+      `).join('')}
+    </div>
+    ${q.skippable ? `<button class="none-of-these ${answers[i].skipped ? 'selected' : ''}" id="skipBtn">Not applicable, skip this question</button>` : ''}
+  `;
+  surveyEl.appendChild(div);
+
+  div.querySelectorAll('.option').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const idx = parseInt(btn.dataset.idx);
+      const sel = answers[i].selected;
+      const pos = sel.indexOf(idx);
+      if (pos > -1) {
+        sel.splice(pos, 1);
+        btn.classList.remove('selected');
+      } else {
+        sel.push(idx);
+        btn.classList.add('selected');
+      }
+      // Unmark skip if any option chosen
+      if (answers[i].skipped && sel.length > 0) {
+        answers[i].skipped = false;
+        const skipBtn = document.getElementById('skipBtn');
+        if (skipBtn) skipBtn.classList.remove('selected');
+      }
+    });
+  });
+
+  const skipBtn = document.getElementById('skipBtn');
+  if (skipBtn) {
+    skipBtn.addEventListener('click', () => {
+      answers[i].skipped = !answers[i].skipped;
+      if (answers[i].skipped) {
+        answers[i].selected = [];
+        div.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
+        skipBtn.classList.add('selected');
+      } else {
+        skipBtn.classList.remove('selected');
+      }
+    });
+  }
+
+  backBtn.disabled = i === 0;
+  nextBtn.textContent = i === questions.length - 1 ? 'Continue' : 'Next';
+
+  progressBar.style.width = `${((i + 1) / (questions.length + 1)) * 100}%`;
+  navEl.style.display = 'flex';
+}
+
+function next() {
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion(current);
+  } else {
+    showPriority();
+  }
+}
+
+function back() {
+  if (current > 0) {
+    current--;
+    renderQuestion(current);
+  }
+}
+
+nextBtn.addEventListener('click', next);
+backBtn.addEventListener('click', back);
+
+function showPriority() {
+  surveyEl.style.display = 'none';
+  navEl.style.display = 'none';
+  document.getElementById('priority').style.display = 'block';
+  progressBar.style.width = '100%';
+  document.getElementById('priorityInput').focus();
+}
+
+document.getElementById('priorityBack').addEventListener('click', () => {
+  document.getElementById('priority').style.display = 'none';
+  surveyEl.style.display = 'block';
+  navEl.style.display = 'flex';
+  renderQuestion(current);
+});
+
+document.getElementById('priorityNext').addEventListener('click', () => {
+  priorityText = document.getElementById('priorityInput').value.trim();
+  showResults();
+});
+
+function calcScores() {
+  const scores = {};
+  Object.keys(patternMeta).forEach(k => scores[k] = 0);
+  for (const [qIdx, ans] of Object.entries(answers)) {
+    if (ans.skipped || !ans.selected) continue;
+    const q = questions[qIdx];
+    for (const optIdx of ans.selected) {
+      const o = q.opts[optIdx];
+      for (const [k, v] of Object.entries(o.s)) {
+        scores[k] = (scores[k] || 0) + v;
+      }
+    }
+  }
+  return scores;
+}
+
+function showResults() {
+  document.querySelector('header').style.display = 'none';
+  document.querySelector('.progress').style.display = 'none';
+  document.getElementById('priority').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+
+  // Priority display
+  const priorityDisplay = document.getElementById('priorityDisplay');
+  if (priorityText) {
+    priorityDisplay.textContent = `"${priorityText}"`;
+  } else {
+    priorityDisplay.innerHTML = '<span style="color: var(--muted);">No priority specified. Consider naming one before your visit — it shapes where the practitioner focuses.</span>';
+  }
+
+  const scores = calcScores();
+  const ranked = Object.entries(scores)
+    .filter(([k, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  const patternListEl = document.getElementById('patternList');
+  if (ranked.length === 0) {
+    patternListEl.innerHTML = '<p style="color: var(--muted); font-style: italic;">No strong patterns emerged from what you checked. You may be running close to baseline, or the signals are subtle. Bring your priority and routine notes to your practitioner.</p>';
+  } else {
+    patternListEl.innerHTML = ranked.map(([k, v], i) => `
+      <div class="pattern ${i < 3 ? 'primary' : ''}">
+        <div class="pattern-info">
+          <span class="pattern-name">${patternMeta[k].name}</span>
+          <span class="pattern-chinese">${patternMeta[k].cn} · ${patternMeta[k].pinyin}</span>
+        </div>
+        <span class="pattern-score">${v} ${i === 0 ? '· primary' : i === 1 ? '· secondary' : i === 2 ? '· tertiary' : ''}</span>
+      </div>
+    `).join('');
+  }
+
+  const top = ranked.slice(0, 3).map(([k]) => k);
+  const obsEl = document.getElementById('observationList');
+  if (top.length === 0) {
+    obsEl.innerHTML = `
+      <div class="observation">
+        <div class="obs-title">Daily energy log</div>
+        <div class="obs-detail">For one week, note morning energy, post-meal state, afternoon energy, evening mood on a 1 to 5 scale. The shape of the day is data.</div>
+      </div>
+      <div class="observation">
+        <div class="obs-title">Tongue photo log</div>
+        <div class="obs-detail">Photograph your tongue every morning before brushing under natural light. Bring the photos to your visit.</div>
+      </div>
+    `;
+  } else {
+    let obsHtml = top.map(k => `
+      <div class="observation">
+        <div class="obs-title">${patternMeta[k].obs.title}</div>
+        <div class="obs-detail">${patternMeta[k].obs.detail}</div>
+      </div>
+    `).join('');
+    // Always add tongue log
+    obsHtml += `
+      <div class="observation">
+        <div class="obs-title">Tongue photo log</div>
+        <div class="obs-detail">Photograph your tongue every morning before brushing under natural light. The tongue shifts faster than most symptoms and gives the practitioner a moving picture.</div>
+      </div>
+    `;
+    obsEl.innerHTML = obsHtml;
+  }
+
+  document.getElementById('handoff').textContent = buildHandoff(ranked);
+}
+
+function buildHandoff(ranked) {
+  let txt = "";
+
+  if (priorityText) {
+    txt += `What I most want to shift: ${priorityText}\n\n`;
+  }
+
+  if (ranked.length === 0) {
+    txt += "I took a directional symptom reflection and no strong pattern came through. I'd like to walk through my routine, sleep, digestion, and energy with you so we can find where to focus.";
+    return txt;
+  }
+
+  const top3 = ranked.slice(0, 3);
+  const primary = patternMeta[top3[0][0]];
+  const secondary = top3[1] ? patternMeta[top3[1][0]] : null;
+  const tertiary = top3[2] ? patternMeta[top3[2][0]] : null;
+
+  txt += `The strongest pattern coming through is ${primary.name} (${primary.cn})`;
+  if (secondary) txt += `, with ${secondary.name} (${secondary.cn}) showing up alongside it`;
+  if (tertiary) txt += `. There's also a ${tertiary.name} (${tertiary.cn}) signal`;
+  txt += `.\n\n`;
+
+  const clusters = buildClusters();
+  if (clusters.length > 0) {
+    txt += `What I notice most: ${clusters.join('; ')}.\n\n`;
+  }
+
+  txt += `One thing I'd like to ask: whether ${primary.name.toLowerCase()} is the root in my case, or whether something else is driving it.`;
+
+  return txt;
+}
+
+function buildClusters() {
+  const clusters = [];
+  const sigMap = {
+    "slow to warm up": [0, 1],
+    "morning fog": [0, 2],
+    "wired but tired mornings": [0, 3],
+    "cold hands and feet on waking": [0, 4],
+    "heavy-headedness on waking": [0, 5],
+    "post-meal heaviness": [1, 1],
+    "post-meal bloating": [1, 2],
+    "reflux or upper abdomen discomfort": [1, 3],
+    "post-meal crash": [1, 4],
+    "cold belly after eating": [1, 5],
+    "chronic cold extremities": [2, 0],
+    "cold lower back or belly": [2, 1],
+    "running hot": [2, 2],
+    "night sweats": [2, 3],
+    "hot palms or soles at night": [2, 4],
+    "loose stool": [3, 1],
+    "sticky stool": [3, 2],
+    "dry, infrequent stool": [3, 3],
+    "alternating stool": [3, 4],
+    "deep but unrestored sleep": [4, 1],
+    "waking 1 to 3am": [4, 2],
+    "restless sleep with vivid dreams": [4, 3],
+    "trouble falling asleep": [4, 4],
+    "nighttime urination": [4, 5],
+    "afternoon crash": [5, 1],
+    "mental fog": [5, 2],
+    "heavy-headedness": [5, 3],
+    "tire easily": [5, 4],
+    "sweating without exertion": [5, 5],
+    "chest tension under stress": [6, 0],
+    "jaw or shoulder tension": [6, 1],
+    "gut symptoms under stress": [6, 2],
+    "pale complexion": [7, 0],
+    "dry skin": [7, 1],
+    "brittle nails": [7, 2],
+    "hair shedding": [7, 3],
+    "oily congested skin": [7, 4],
+    "dark under-eyes": [7, 5],
+    "pale tongue": [8, 0],
+    "red tongue": [8, 1],
+    "scalloped tongue": [8, 2],
+    "thick greasy coating": [8, 3],
+    "tongue cracks": [8, 5],
+    "purple tongue tinge": [8, 6],
+    "light pale cycles": [9, 1],
+    "heavy prolonged cycles": [9, 2],
+    "dark clotted cycles with sharp pain": [9, 3],
+    "cold menstrual cramping": [9, 4],
+    "premenstrual chest tension and mood swings": [9, 5],
+    "intermenstrual spotting": [9, 6]
+  };
+
+  for (const [label, [qIdx, optIdx]] of Object.entries(sigMap)) {
+    const ans = answers[qIdx];
+    if (ans && !ans.skipped && ans.selected.includes(optIdx)) {
+      clusters.push(label);
+    }
+  }
+
+  return clusters.slice(0, 8);
+}
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const text = document.getElementById('handoff').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const orig = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  current = 0;
+  answers = {};
+  priorityText = "";
+  document.getElementById('priorityInput').value = "";
+  document.querySelector('header').style.display = 'block';
+  document.querySelector('.progress').style.display = 'block';
+  surveyEl.style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('priority').style.display = 'none';
+  renderQuestion(0);
+});
+
+renderQuestion(0);
+</script>
+
+</body>
+</html>
